@@ -18,13 +18,12 @@
     "@angular/platform-browser": "~18.0.7",
     "@angular/platform-browser-dynamic": "~18.0.7",
     "@angular/router": "~18.0.7",
+    "@asymmetrik/ngx-leaflet": "^18.0.1",
+    "@types/leaflet": "~1.9.12",
+    "leaflet": "1.9.4",
     "rxjs": "~7.4.0",
     "tslib": "^2.3.0",
-    "zone.js": "~0.14.0",
-    "leaflet": "1.9.4",
-    "@asymmetrik/ngx-leaflet": "~18.0.1",
-    "@types/leaflet": "~1.9.12"
-
+    "zone.js": "~0.14.0"
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "~18.0.7",
