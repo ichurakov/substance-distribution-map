@@ -2,14 +2,15 @@ import { AfterViewInit, Component } from '@angular/core';
 import * as L from 'leaflet';
 import * as geojson from 'geojson';
 import { MarkerService } from '../../service/marker.service';
+import { GeoJsonDataService } from '../../service/geo-json-data.service';
 
 @Component({
   selector: 'app-map',
   standalone: true,
   imports: [],
-  providers: [MarkerService],
+  providers: [MarkerService, GeoJsonDataService],
   templateUrl: './map.component.html',
-  styleUrl: './map.component.css'
+  styleUrls: [ './map.component.css']
 })
 export class MapComponent implements AfterViewInit {
 
@@ -20,12 +21,13 @@ export class MapComponent implements AfterViewInit {
   // choropleth layer
   private geoJSONLayer!: L.GeoJSON;
 
-  constructor(private markerService: MarkerService) {
+  constructor(private markerService: MarkerService, private geoJsonDataService: GeoJsonDataService) {
   }
 
   ngAfterViewInit(): void {
     this.initMap();
-    this.addLayerControl();
+    this.addLayers();
+    this.addAdditionalFeatures();
   }
 
   private initMap(): void {
@@ -48,55 +50,11 @@ export class MapComponent implements AfterViewInit {
       subdomains: ['mt0', 'mt1', 'mt2', 'mt3']
     }).addTo(this.map);
 
-    // Initialize with the first layer
-    // this.addChoroplethLayer('data1');
-  }
+    // L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    //   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>'
+    // }).addTo(this.map);
 
 
-  private getGeoJsonData(dataType: string): any {
-
-    if (dataType === 'data1') {
-
-      return {
-        "type": "FeatureCollection",
-        "features": [
-          {
-            "type": "Feature",
-            "properties": {"name": "Area 1", "density": 200},
-            "geometry": {
-              "type": "Polygon",
-              "coordinates": [[
-                [-100.0, 40.0],
-                [-100.0, 45.0],
-                [-105.0, 45.0],
-                [-105.0, 40.0],
-                [-100.0, 40.0]
-              ]]
-            }
-          }
-        ]
-      };
-    } else {
-      return {
-        "type": "FeatureCollection",
-        "features": [
-          {
-            "type": "Feature",
-            "properties": {"name": "Area 2", "density": 300},
-            "geometry": {
-              "type": "Polygon",
-              "coordinates": [[
-                [87.16101780588796, 35.58216862446551],
-                [87.16101780588796, 68.58216862446551],
-                [89.16101780588796, 68.58216862446551],
-                [89.16101780588796, 35.58216862446551],
-                [87.16101780588796, 35.58216862446551]
-              ]]
-            }
-          }
-        ]
-      };
-    }
   }
 
   private getStyle(feature: any): any {
@@ -131,18 +89,18 @@ export class MapComponent implements AfterViewInit {
     layer.bindPopup(`<strong>${feature.properties?.['name']}</strong><br>Density: ${feature.properties?.['density']}`);
   }
 
-  private addLayerControl(): void {
+  private addLayers(): void {
+    // markers layer
+    const markersLayer = this.createMarkersLayer();
+    // choropleth layer
+    const choroplethLayer = this.createGeoJsonLayer();
 
-    const layer1 = this.createMarkersLayer();
-    // Initialize GeoJSON layers
-    const layer2 = this.createGeoJsonLayer('data2');
-
-    // set layer 1 as a default layer
-    layer1.addTo(this.map);
+    // set markers layer as a default layer
+    markersLayer.addTo(this.map);
 
     const baseLayers = {
-      "Места забора": layer1,
-      "Choropleth": layer2,
+      "Места забора": markersLayer,
+      "Choropleth": choroplethLayer,
     };
 
     L.control.layers(baseLayers, undefined, {
@@ -160,8 +118,8 @@ export class MapComponent implements AfterViewInit {
     return markersLayer
   }
 
-  private createGeoJsonLayer(dataType: string): L.GeoJSON {
-    this.geoJSONLayer = L.geoJSON(this.getGeoJsonData(dataType), {
+  private createGeoJsonLayer(): L.GeoJSON {
+    this.geoJSONLayer = L.geoJSON(this.geoJsonDataService.getData(), {
       style: (feature) => this.getStyle(feature),
       onEachFeature: (feature: geojson.Feature, layer: L.Layer) => this.onEachFeature(feature, layer),
     });
@@ -223,8 +181,6 @@ export class MapComponent implements AfterViewInit {
   }
 
 
-
-
   // private addChoroplethLayer(dataType: string): void {
   //   if (this.geoJsonLayer) {
   //     this.map.removeLayer(this.geoJsonLayer);
@@ -238,4 +194,7 @@ export class MapComponent implements AfterViewInit {
   //   }).addTo(this.map);
   // }
 
+  private addAdditionalFeatures() {
+    // L.control.fullscreen().addTo(this.map);
+  }
 }

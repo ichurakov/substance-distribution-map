@@ -1,0 +1,19 @@
+.header {
+  background-color: #161b22;
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: #58a6ff;
+}
+
+.header nav a {
+  margin-left: 1rem;
+  text-decoration: none;
+  color: #58a6ff;
+}
